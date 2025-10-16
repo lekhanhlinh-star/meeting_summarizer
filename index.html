@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meeting Summarizer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4F46E5;
+            --primary-hover: #4338CA;
+            --secondary-color: #7C3AED;
+            --accent-color: #10B981;
+            --background-color: #F9FAFB;
+            --card-color: #FFFFFF;
+            --text-color: #1F2937;
+            --text-light: #6B7280;
+            --border-color: #E5E7EB;
+            --success-color: #D1FAE5;
+            --success-text: #065F46;
+            --warning-color: #FEF3C7;
+            --warning-text: #92400E;
+            --error-color: #FEE2E2;
+            --error-text: #991B1B;
+            --info-color: #DBEAFE;
+            --info-text: #1E40AF;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf9 100%);
+            color: var(--text-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 0;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            margin-bottom: 12px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.2;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-light);
+            max-width: 600px;
+            margin: 0 auto;
+            font-weight: 500;
+        }
+        
+        .card {
+            background-color: var(--card-color);
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            padding: 32px;
+            margin-bottom: 32px;
+            transition: var(--transition);
+            border: 1px solid var(--border-color);
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .section-title i {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .recording-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 24px;
+            padding: 24px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .recording-controls {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        button {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 160px;
+            justify-content: center;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .record-btn {
+            background: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            color: white;
+        }
+        
+        .record-btn:hover {
+            background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+        }
+        
+        .stop-btn {
+            background: linear-gradient(135deg, #6B7280 0%, #4B5563 100%);
+            color: white;
+        }
+        
+        .stop-btn:hover {
+            background: linear-gradient(135deg, #4B5563 0%, #374151 100%);
+        }
+        
+        .upload-btn {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-hover) 100%);
+            color: white;
+        }
+        
+        .upload-btn:hover {
+            background: linear-gradient(135deg, var(--primary-hover) 0%, #3730A3 100%);
+        }
+        
+        .timer {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'monospace';
+        }
+        
+        .status {
+            padding: 14px 20px;
+            border-radius: 12px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.1rem;
+            width: 100%;
+            max-width: 400px;
+            transition: var(--transition);
+        }
+        
+        .status.recording {
+            background-color: var(--warning-color);
+            color: var(--warning-text);
+            animation: pulse 2s infinite;
+        }
+        
+        .status.processing {
+            background-color: var(--info-color);
+            color: var(--info-text);
+        }
+        
+        .status.success {
+            background-color: var(--success-color);
+            color: var(--success-text);
+        }
+        
+        .status.error {
+            background-color: var(--error-color);
+            color: var(--error-text);
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+        
+        .results-section {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .transcript, .summary {
+            margin-bottom: 32px;
+        }
+        
+        .result-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-color);
+        }
+        
+        .result-content {
+            padding: 24px;
+            background: linear-gradient(135deg, #ffffff 0%, #fbfdff 100%);
+            border-radius: 16px;
+            border-left: 4px solid var(--primary-color);
+            white-space: pre-wrap;
+            line-height: 1.7;
+            font-size: 1.05rem;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+        }
+        
+        .summary-controls {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-bottom: 16px;
+        }
+        
+        .copy-btn, .download-btn {
+            background: white;
+            border: 2px solid var(--border-color);
+            padding: 10px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text-color);
+            font-size: 1rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .copy-btn:hover, .download-btn:hover {
+            background-color: var(--card-color);
+            border-color: var(--primary-color);
+            color: var(--primary-color);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: 24px;
+            align-items: start;
+        }
+        
+        .summary-main {
+            background: linear-gradient(135deg, #ffffff 0%, #fbfdff 100%);
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .summary-side {
+            background-color: var(--card-color);
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+        }
+        
+        .agenda-item {
+            margin-bottom: 16px;
+            padding: 16px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .agenda-item .agenda-name {
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .agenda-item ul {
+            margin-left: 20px;
+            color: #374151;
+            padding-left: 10px;
+        }
+        
+        .agenda-item li {
+            margin-bottom: 6px;
+            line-height: 1.5;
+        }
+        
+        .action-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .action-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+        
+        .action-list li .number {
+            min-width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+        
+        .action-list li .task {
+            font-size: 1rem;
+            color: #111827;
+            line-height: 1.5;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 50px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+        }
+        
+        .language-select {
+            margin-bottom: 24px;
+            width: 100%;
+            max-width: 320px;
+        }
+        
+        select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-size: 1.1rem;
+            background-color: white;
+            font-weight: 500;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+        
+        select:hover {
+            border-color: var(--primary-color);
+        }
+        
+        select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 40px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 16px;
+            margin: 20px 0;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background-color: #E5E7EB;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-top: 20px;
+            position: relative;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            width: 0%;
+            transition: width 0.4s ease;
+            border-radius: 6px;
+        }
+        
+        .progress-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 30px;
+            color: var(--text-light);
+            font-size: 1rem;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 20px;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .summary-side {
+                position: static;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            header {
+                padding: 20px 0;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1rem;
+            }
+            
+            .card {
+                padding: 24px;
+            }
+            
+            .section-title {
+                font-size: 1.5rem;
+            }
+            
+            button {
+                padding: 12px 20px;
+                font-size: 1rem;
+                min-width: 140px;
+            }
+            
+            .recording-controls {
+                gap: 12px;
+            }
+            
+            .timer {
+                font-size: 1.8rem;
+            }
+            
+            .result-content {
+                padding: 20px;
+                font-size: 1rem;
+            }
+            
+            .summary-main, .summary-side {
+                padding: 20px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .subtitle {
+                font-size: 0.95rem;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            button {
+                padding: 10px 16px;
+                font-size: 0.95rem;
+                min-width: 120px;
+                width: 100%;
+            }
+            
+            .recording-controls {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .timer {
+                font-size: 1.6rem;
+            }
+            
+            .status {
+                max-width: 100%;
+            }
+            
+            .summary-controls {
+                justify-content: center;
+            }
+            
+            .copy-btn, .download-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+        
+        /* Animation for new recording button */
+        .new-recording-btn {
+            animation: bounceIn 0.6s ease-out;
+        }
+        
+        @keyframes bounceIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-microphone"></i>
+                </div>
+            </div>
+            <h1>Meeting Summarizer</h1>
+            <p class="subtitle">Record your meeting and get an AI-powered summary with actionable insights</p>
+        </header>
+        
+        <div class="card">
+            <h2 class="section-title"><i class="fas fa-record-vinyl"></i> Record Your Meeting</h2>
+            
+            <div class="language-select">
+                <label for="language" style="display: block; margin-bottom: 8px; font-weight: 600; color: var(--text-color);">Select Language:</label>
+                <select id="language">
+                    <option value="en">English</option>
+                    <option value="zh">Chinese</option>
+                    <option value="zh-CN">Chinese (Simplified)</option>
+                    <option value="zh-TW">Chinese (Traditional)</option>
+                </select>
+            </div>
+            
+            <div class="recording-section">
+                <div class="recording-controls">
+                    <button id="recordBtn" class="record-btn">
+                        <i class="fas fa-microphone"></i>
+                        Start Recording
+                    </button>
+                    <button id="stopBtn" class="stop-btn" disabled>
+                        <i class="fas fa-stop"></i>
+                        Stop Recording
+                    </button>
+                </div>
+                
+                <div class="timer" id="timer">00:00</div>
+                
+                <div class="status" id="status">Ready to record</div>
+            </div>
+            
+            <div class="loader" id="loader">
+                <div class="spinner"></div>
+                <div style="font-size: 1.2rem; font-weight: 600; margin-bottom: 10px;">Processing your recording...</div>
+                <div style="color: var(--text-light); margin-bottom: 20px;">AI is analyzing your meeting content</div>
+                <div class="progress-bar">
+                    <div class="progress" id="progress"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card results-section" id="resultsSection">
+            <h2 class="section-title"><i class="fas fa-file-alt"></i> Results</h2>
+            
+            <div class="transcript">
+                <h3 class="result-title">
+                    <i class="fas fa-align-left"></i>
+                    Transcript
+                </h3>
+                <div class="result-content" id="transcriptContent">Your meeting transcript will appear here after processing...</div>
+            </div>
+            
+            <div class="summary">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                    <h3 class="result-title" style="margin-bottom:0;">
+                        <i class="fas fa-lightbulb"></i>
+                        AI Summary
+                    </h3>
+                    <div class="summary-controls">
+                        <button id="copySummaryBtn" class="copy-btn">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                        <button id="downloadSummaryBtn" class="download-btn">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                    </div>
+                </div>
+
+                <div class="summary-grid">
+                    <div class="summary-main" id="summaryMain">
+                        <!-- main rendered summary (narrative) -->
+                        <div style="margin-bottom:12px; font-weight:700; color:var(--primary-color); font-size: 1.2rem;">Meeting Summary</div>
+                        <div id="summaryNarrative" class="result-content" style="border-left: none; padding: 16px; min-height:80px; background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);">Your AI-generated summary will appear here...</div>
+
+                        <!-- structured agendas -->
+                        <div style="margin-top:20px; margin-bottom:12px; font-weight:700; color:var(--primary-color); font-size: 1.2rem;">Discussion Topics</div>
+                        <div id="agendasContainer" style="margin-top:8px;"></div>
+                    </div>
+
+                    <aside class="summary-side">
+                        <div class="badge">AI Insights</div>
+
+                        <!-- Key Metrics removed per request -->
+
+                        <div>
+                            <strong style="font-size: 1.1rem; color: var(--text-color);">Action Items</strong>
+                            <ul class="action-list" id="actionList">
+                                <li style="color:#6B7280; justify-content: center; align-items: center;">No action items yet</li>
+                            </ul>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+            
+            <button id="newRecordingBtn" class="upload-btn new-recording-btn" style="margin-top: 24px; width: 100%;">
+                <i class="fas fa-plus-circle"></i> Start New Recording
+            </button>
+        </div>
+    </div>
+    
+    <footer>
+        <p>Meeting Summarizer &copy; 2024 | Powered by Advanced AI Technology</p>
+        <p style="margin-top: 8px; font-size: 0.9rem; color: var(--text-light);">Transform your meetings into actionable insights</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const recordBtn = document.getElementById('recordBtn');
+            const stopBtn = document.getElementById('stopBtn');
+            const timerElement = document.getElementById('timer');
+            const statusElement = document.getElementById('status');
+            const loaderElement = document.getElementById('loader');
+            const progressElement = document.getElementById('progress');
+            const resultsSection = document.getElementById('resultsSection');
+            const transcriptContent = document.getElementById('transcriptContent');
+            const newRecordingBtn = document.getElementById('newRecordingBtn');
+            const languageSelect = document.getElementById('language');
+            
+            let mediaRecorder;
+            let audioChunks = [];
+            let startTime;
+            let timerInterval;
+            let audioBlob;
+            
+            // Initialize recording
+            recordBtn.addEventListener('click', async () => {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    audioChunks = [];
+                    mediaRecorder = new MediaRecorder(stream);
+                    
+                    mediaRecorder.ondataavailable = event => {
+                        audioChunks.push(event.data);
+                    };
+                    
+                    mediaRecorder.onstop = () => {
+                        audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                        stream.getTracks().forEach(track => track.stop());
+                    };
+                    
+                    mediaRecorder.start();
+                    startTime = Date.now();
+                    startTimer();
+                    
+                    recordBtn.disabled = true;
+                    stopBtn.disabled = false;
+                    statusElement.textContent = 'Recording in progress...';
+                    statusElement.className = 'status recording';
+                    
+                } catch (error) {
+                    statusElement.textContent = 'Microphone access denied: ' + error.message;
+                    statusElement.className = 'status error';
+                }
+            });
+            
+            // Stop recording
+            stopBtn.addEventListener('click', () => {
+                if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+                    mediaRecorder.stop();
+                    clearInterval(timerInterval);
+                    
+                    stopBtn.disabled = true;
+                    statusElement.textContent = 'Processing your recording...';
+                    statusElement.className = 'status processing';
+                    
+                    setTimeout(() => {
+                        if (audioBlob) {
+                            processRecording();
+                        }
+                    }, 500);
+                }
+            });
+            
+            // Start timer
+            function startTimer() {
+                clearInterval(timerInterval);
+                timerInterval = setInterval(() => {
+                    const elapsedTime = Date.now() - startTime;
+                    const minutes = Math.floor(elapsedTime / 60000).toString().padStart(2, '0');
+                    const seconds = Math.floor((elapsedTime % 60000) / 1000).toString().padStart(2, '0');
+                    timerElement.textContent = `${minutes}:${seconds}`;
+                }, 1000);
+            }
+            
+            // Process the recording
+            async function processRecording() {
+                if (!audioBlob) {
+                    statusElement.textContent = 'No recording found';
+                    statusElement.className = 'status error';
+                    return;
+                }
+                
+                // Show loader
+                loaderElement.style.display = 'block';
+                statusElement.textContent = 'Uploading and processing with AI...';
+                statusElement.className = 'status processing';
+                
+                try {
+                    // Simulate progress
+                    let progress = 0;
+                    const progressInterval = setInterval(() => {
+                        progress += Math.random() * 8;
+                        if (progress > 95) progress = 95;
+                        progressElement.style.width = `${progress}%`;
+                    }, 400);
+                    
+                    // Prepare and send real request to backend
+                    const formData = new FormData();
+                    formData.append('file', audioBlob, 'recording.wav');
+                    formData.append('language', languageSelect.value);
+
+                    try {
+                        const response = await fetch('/summarize_audio', {
+                            method: 'POST',
+                            body: formData
+                        });
+
+                        clearInterval(progressInterval);
+                        progressElement.style.width = '100%';
+
+                        if (!response.ok) {
+                            const text = await response.text();
+                            throw new Error(`Server error: ${response.status} ${text}`);
+                        }
+
+                        const result = await response.json();
+
+                        // Display results
+                        loaderElement.style.display = 'none';
+                        resultsSection.style.display = 'block';
+                        transcriptContent.textContent = result.transcript || 'No transcript available';
+                        renderSummary(result.summary);
+
+                        statusElement.textContent = 'AI processing completed successfully!';
+                        statusElement.className = 'status success';
+                    } catch (err) {
+                        clearInterval(progressInterval);
+                        progressElement.style.width = '0%';
+                        loaderElement.style.display = 'none';
+                        statusElement.textContent = 'Error processing recording: ' + err.message;
+                        statusElement.className = 'status error';
+                        console.error('Upload/processing error:', err);
+                    }
+                    
+                } catch (error) {
+                    loaderElement.style.display = 'none';
+                    statusElement.textContent = 'Error processing recording: ' + error.message;
+                    statusElement.className = 'status error';
+                    console.error('Error:', error);
+                }
+            }
+            
+            // New recording
+            newRecordingBtn.addEventListener('click', () => {
+                resultsSection.style.display = 'none';
+                recordBtn.disabled = false;
+                stopBtn.disabled = true;
+                statusElement.textContent = 'Ready to record your meeting';
+                statusElement.className = 'status';
+                timerElement.textContent = '00:00';
+                progressElement.style.width = '0%';
+            });
+
+            // Render summary object into the DOM
+            function renderSummary(summary) {
+                const summaryNarrative = document.getElementById('summaryNarrative');
+                const agendasContainer = document.getElementById('agendasContainer');
+                const actionList = document.getElementById('actionList');
+
+                // Reset
+                summaryNarrative.textContent = '';
+                agendasContainer.innerHTML = '';
+                actionList.innerHTML = '';
+
+                if (!summary) {
+                    summaryNarrative.textContent = 'No summary available';
+                    agendasContainer.innerHTML = '<div style="color:#6B7280; text-align: center; padding: 20px;">No discussion topics found</div>';
+                    actionList.innerHTML = '<li style="color:#6B7280; justify-content: center; align-items: center;">No action items identified</li>';
+                    return;
+                }
+
+                // If summary is a JSON string (stringified object), try to parse it
+                if (typeof summary === 'string') {
+                    try {
+                        const parsed = JSON.parse(summary);
+                        summary = parsed;
+                    } catch (e) {
+                        // not JSON - treat as plain narrative
+                        summaryNarrative.textContent = summary;
+                        agendasContainer.innerHTML = '<div style="color:#6B7280; text-align: center; padding: 20px;">No discussion topics found</div>';
+                        actionList.innerHTML = '<li style="color:#6B7280; justify-content: center; align-items: center;">No action items identified</li>';
+                        return;
+                    }
+                }
+
+                if (typeof summary === 'object') {
+                    // Narrative or top-level summary text
+                    if (summary.summary_text) {
+                        summaryNarrative.textContent = summary.summary_text;
+                    } else if (summary.summary || summary.narrative) {
+                        summaryNarrative.textContent = summary.summary || summary.narrative;
+                    } else {
+                        summaryNarrative.textContent = "It seems like the provided transcript is incomplete and does not contain any meaningful content related to a meeting. Please provide the full transcript of the meeting so that I can summarize it accuratel";
+                    }
+
+                    // Key figures
+                    if (summary.key_figures) {
+                        keyFigures.textContent = summary.key_figures;
+                    } else if (summary.summary_text && /PHP\s*[,\d]+/.test(summary.summary_text)) {
+                        const match = summary.summary_text.match(/PHP\s*[,\d]+(\.\d+)?/);
+                        if (match) keyFigures.textContent = match[0];
+                    }
+
+                    // Agendas
+                    if (Array.isArray(summary.agendas) && summary.agendas.length) {
+                        summary.agendas.forEach(agenda => {
+                            const div = document.createElement('div');
+                            div.className = 'agenda-item';
+                            const name = document.createElement('div');
+                            name.className = 'agenda-name';
+                            name.textContent = agenda.name || 'Discussion Topic';
+                            div.appendChild(name);
+
+                            if (Array.isArray(agenda.points) && agenda.points.length) {
+                                const ul = document.createElement('ul');
+                                agenda.points.forEach(p => {
+                                    const li = document.createElement('li');
+                                    li.textContent = p;
+                                    ul.appendChild(li);
+                                });
+                                div.appendChild(ul);
+                            }
+
+                            agendasContainer.appendChild(div);
+                        });
+                    } else {
+                        agendasContainer.innerHTML = '<div style="color:#6B7280; text-align: center; padding: 20px;">No discussion topics identified</div>';
+                    }
+
+                    // Action items
+                    if (Array.isArray(summary.action_items) && summary.action_items.length) {
+                        actionList.innerHTML = '';
+                        summary.action_items.forEach((ai, idx) => {
+                            const li = document.createElement('li');
+                            const num = document.createElement('div');
+                            num.className = 'number';
+                            num.textContent = idx + 1;
+                            const task = document.createElement('div');
+                            task.className = 'task';
+                            task.textContent = ai.task || JSON.stringify(ai);
+                            li.appendChild(num);
+                            li.appendChild(task);
+                            actionList.appendChild(li);
+                        });
+                    } else {
+                        actionList.innerHTML = '<li style="color:#6B7280; justify-content: center; align-items: center;">No action items identified</li>';
+                    }
+                }
+            }
+
+            // Copy and download controls
+            const copyBtn = document.getElementById('copySummaryBtn');
+            const downloadBtn = document.getElementById('downloadSummaryBtn');
+
+            copyBtn.addEventListener('click', () => {
+                const narrative = document.getElementById('summaryNarrative').innerText;
+                const agendas = document.getElementById('agendasContainer').innerText;
+                const actions = Array.from(document.querySelectorAll('#actionList .task')).map(el => el.innerText).join('\n');
+                const text = [narrative, '\nDiscussion Topics:\n' + agendas, '\nAction Items:\n' + actions].join('\n\n');
+                navigator.clipboard.writeText(text).then(() => {
+                    copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                    setTimeout(() => copyBtn.innerHTML = '<i class="fas fa-copy"></i> Copy', 2000);
+                }).catch(() => {
+                    copyBtn.innerHTML = '<i class="fas fa-times"></i> Failed';
+                    setTimeout(() => copyBtn.innerHTML = '<i class="fas fa-copy"></i> Copy', 2000);
+                });
+            });
+
+            downloadBtn.addEventListener('click', () => {
+                const narrative = document.getElementById('summaryNarrative').innerText;
+                const agendas = document.getElementById('agendasContainer').innerText;
+                const actions = Array.from(document.querySelectorAll('#actionList .task')).map(el => el.innerText).join('\n');
+                const text = ['Meeting Summary', '================', '\n', narrative, '\n\nDiscussion Topics:\n' + agendas, '\n\nAction Items:\n' + actions].join('\n');
+                const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'meeting_summary.txt';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+                downloadBtn.innerHTML = '<i class="fas fa-check"></i> Downloaded!';
+                setTimeout(() => downloadBtn.innerHTML = '<i class="fas fa-download"></i> Download', 2000);
+            });
+        });
+    </script>
+</body>
+</html>
